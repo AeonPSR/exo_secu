@@ -18,8 +18,11 @@ ordersRouter.get("/", requireAuth, async (req, res) => {
 });
 
 ordersRouter.get("/:id", requireAuth, async (req, res) => {
-  const order = await prisma.repairOrder.findUnique({
-    where: { id: Number(req.params.id) },
+  const order = await prisma.repairOrder.findFirst({
+    where: {
+      id: Number(req.params.id),
+      ...(req.user!.isAdmin ? {} : { userId: req.user!.id })
+    },
     include: {
       user: true,
       vehicle: true,

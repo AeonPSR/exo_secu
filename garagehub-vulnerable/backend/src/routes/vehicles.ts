@@ -14,8 +14,11 @@ vehiclesRouter.get("/", requireAuth, async (req, res) => {
 });
 
 vehiclesRouter.get("/:id", requireAuth, async (req, res) => {
-  const vehicle = await prisma.vehicle.findUnique({
-    where: { id: Number(req.params.id) },
+  const vehicle = await prisma.vehicle.findFirst({
+    where: {
+      id: Number(req.params.id),
+      ...(req.user!.isAdmin ? {} : { ownerId: req.user!.id })
+    },
     include: { owner: true, orders: true }
   });
   if (!vehicle) {

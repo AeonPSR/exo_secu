@@ -4,7 +4,11 @@ import { requireAuth } from "../middleware/auth.js";
 
 export const usersRouter = Router();
 
-usersRouter.get("/", requireAuth, async (_req, res) => {
+usersRouter.get("/", requireAuth, async (req, res) => {
+  if (!req.user!.isAdmin) {
+    res.status(403).json({ message: "Forbidden" });
+    return;
+  }
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "desc" }
   });
@@ -12,8 +16,13 @@ usersRouter.get("/", requireAuth, async (_req, res) => {
 });
 
 usersRouter.get("/:id", requireAuth, async (req, res) => {
+  const requestedId = Number(req.params.id);
+  if (!req.user!.isAdmin && req.user!.id !== requestedId) {
+    res.status(403).json({ message: "Forbidden" });
+    return;
+  }
   const user = await prisma.user.findUnique({
-    where: { id: Number(req.params.id) },
+    where: { id: requestedId },
     include: {
       vehicles: true,
       orders: { include: { vehicle: true } }
@@ -27,8 +36,13 @@ usersRouter.get("/:id", requireAuth, async (req, res) => {
 });
 
 usersRouter.put("/:id", requireAuth, async (req, res) => {
+  const requestedId = Number(req.params.id);
+  if (!req.user!.isAdmin && req.user!.id !== requestedId) {
+    res.status(403).json({ message: "Forbidden" });
+    return;
+  }
   const user = await prisma.user.update({
-    where: { id: Number(req.params.id) },
+    where: { id: requestedId },
     data: req.body
   });
   res.json(user);
