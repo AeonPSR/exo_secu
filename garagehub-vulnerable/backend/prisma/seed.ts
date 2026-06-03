@@ -1,6 +1,13 @@
 import { PrismaClient } from "@prisma/client";
+import { scryptSync, randomBytes } from "crypto";
 
 const prisma = new PrismaClient();
+
+function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
 
 async function main() {
   await prisma.comment.deleteMany();
@@ -12,7 +19,7 @@ async function main() {
   const user1 = await prisma.user.create({
     data: {
       email: "user1@test.local",
-      passwordHash: "Password123!",
+      passwordHash: hashPassword("Password123!"),
       displayName: "Camille Martin",
       phone: "+33 6 12 34 56 10",
       role: "customer",
@@ -24,7 +31,7 @@ async function main() {
   const user2 = await prisma.user.create({
     data: {
       email: "user2@test.local",
-      passwordHash: "Password123!",
+      passwordHash: hashPassword("Password123!"),
       displayName: "Nora Bernard",
       phone: "+33 6 12 34 56 20",
       role: "customer",
@@ -36,7 +43,7 @@ async function main() {
   const admin = await prisma.user.create({
     data: {
       email: "admin@test.local",
-      passwordHash: "Admin123!",
+      passwordHash: hashPassword("Admin123!"),
       displayName: "Alex Admin",
       phone: "+33 1 44 55 66 77",
       role: "admin",

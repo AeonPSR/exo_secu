@@ -1,5 +1,3 @@
-import { getToken } from "./auth";
-
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 type ApiOptions = RequestInit & {
@@ -7,14 +5,13 @@ type ApiOptions = RequestInit & {
 };
 
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const token = getToken();
   const headers = new Headers(options.headers);
-  if (token) headers.set("Authorization", `Bearer ${token}`);
   if (options.json !== undefined) headers.set("Content-Type", "application/json");
 
   const response = await fetch(`${apiUrl}${path}`, {
     ...options,
     headers,
+    credentials: "include",
     body: options.json !== undefined ? JSON.stringify(options.json) : options.body
   });
 

@@ -16,11 +16,11 @@ export function LoginForm() {
     event.preventDefault();
     setError("");
     try {
-      const data = await api<{ token: string; user: User }>("/api/auth/login", {
+      const data = await api<{ user: User }>("/api/auth/login", {
         method: "POST",
         json: { email, password }
       });
-      saveSession(data.token, data.user);
+      saveSession(data.user);
       router.push("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");

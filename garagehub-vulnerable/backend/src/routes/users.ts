@@ -17,6 +17,10 @@ usersRouter.get("/", requireAuth, async (req, res) => {
 
 usersRouter.get("/:id", requireAuth, async (req, res) => {
   const requestedId = Number(req.params.id);
+  if (!Number.isInteger(requestedId) || requestedId <= 0) {
+    res.status(400).json({ message: "Invalid id" });
+    return;
+  }
   if (!req.user!.isAdmin && req.user!.id !== requestedId) {
     res.status(403).json({ message: "Forbidden" });
     return;
@@ -37,13 +41,21 @@ usersRouter.get("/:id", requireAuth, async (req, res) => {
 
 usersRouter.put("/:id", requireAuth, async (req, res) => {
   const requestedId = Number(req.params.id);
+  if (!Number.isInteger(requestedId) || requestedId <= 0) {
+    res.status(400).json({ message: "Invalid id" });
+    return;
+  }
   if (!req.user!.isAdmin && req.user!.id !== requestedId) {
     res.status(403).json({ message: "Forbidden" });
     return;
   }
+  const { displayName, phone } = req.body;
+  const adminFields = req.user!.isAdmin
+    ? { role: req.body.role, internalNote: req.body.internalNote }
+    : {};
   const user = await prisma.user.update({
     where: { id: requestedId },
-    data: req.body
+    data: { displayName, phone, ...adminFields }
   });
   res.json(user);
 });

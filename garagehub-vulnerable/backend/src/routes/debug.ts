@@ -1,18 +1,12 @@
 import { Router } from "express";
+import { requireAuth } from "../middleware/auth.js";
 
 export const debugRouter = Router();
 
-debugRouter.get("/error", (_req, res) => {
-  try {
-    throw new Error("GarageHub debug route failure");
-  } catch (error) {
-    const err = error as Error;
-    res.status(500).json({
-      name: err.name,
-      message: err.message,
-      stack: err.stack,
-      cwd: process.cwd(),
-      node: process.version
-    });
+debugRouter.get("/error", requireAuth, (req, res) => {
+  if (!req.user?.isAdmin) {
+    res.status(403).json({ message: "Forbidden" });
+    return;
   }
+  res.status(500).json({ message: "Debug error triggered" });
 });

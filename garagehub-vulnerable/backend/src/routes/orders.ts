@@ -18,9 +18,14 @@ ordersRouter.get("/", requireAuth, async (req, res) => {
 });
 
 ordersRouter.get("/:id", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ message: "Invalid id" });
+    return;
+  }
   const order = await prisma.repairOrder.findFirst({
     where: {
-      id: Number(req.params.id),
+      id,
       ...(req.user!.isAdmin ? {} : { userId: req.user!.id })
     },
     include: {
@@ -37,9 +42,14 @@ ordersRouter.get("/:id", requireAuth, async (req, res) => {
 });
 
 ordersRouter.post("/:id/comments", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ message: "Invalid id" });
+    return;
+  }
   const comment = await prisma.comment.create({
     data: {
-      orderId: Number(req.params.id),
+      orderId: id,
       userId: req.user!.id,
       content: req.body.content
     },

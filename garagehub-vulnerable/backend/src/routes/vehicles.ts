@@ -14,9 +14,14 @@ vehiclesRouter.get("/", requireAuth, async (req, res) => {
 });
 
 vehiclesRouter.get("/:id", requireAuth, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ message: "Invalid id" });
+    return;
+  }
   const vehicle = await prisma.vehicle.findFirst({
     where: {
-      id: Number(req.params.id),
+      id,
       ...(req.user!.isAdmin ? {} : { ownerId: req.user!.id })
     },
     include: { owner: true, orders: true }
